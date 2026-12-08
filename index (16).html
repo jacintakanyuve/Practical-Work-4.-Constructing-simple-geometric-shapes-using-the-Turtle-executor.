@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Информатика, 6 класс — Практическая работа № 4. Построение простых геометрических фигур с помощью исполнителя Черепаха (08.12.2026)</title>
+  <style>
+    :root {
+      --bg: #f0fdf4;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --secondary: #1d4ed8;
+      --secondary-light: #dbeafe;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.56;
+      font-size: 16px;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .lesson-header {
+      background: linear-gradient(135deg, #115e59 0%, #0f766e 50%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lesson-header h1 {
+      font-size: clamp(20px, 3.9vw, 27px);
+      line-height: 1.28;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lesson-subtitle {
+      font-size: 14px;
+      color: #ccfbf1;
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #0f766e, #2563eb);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .tab-btn.active small {
+      color: var(--primary-dark);
+    }
+
+    .tab-btn.done {
+      border-color: #5eead4;
+    }
+
+    /* Stage panels */
+    .stage-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stage-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      color: var(--text);
+      margin: 14px 0 8px;
+    }
+
+    .card p {
+      margin-bottom: 10px;
+    }
+
+    .card ul, .card ol {
+      padding-left: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 14px;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 10px 0;
+    }
+
+    .kw { color: #5eead4; font-weight: 700; }
+    .num { color: #fcd34d; }
+    .cm { color: #94a3b8; font-style: italic; }
+
+    .callout {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    .callout-info {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    /* Mind Map */
+    .mindmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .mm-node {
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .mm-node:hover, .mm-node.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .mm-detail-box {
+      background: #f8fafc;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .mm-detail-box h4 {
+      color: var(--primary-dark);
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* SVG & Turtle Simulator */
+    .svg-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-chip {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .step-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .sim-box {
+      background: #f8fafc;
+      border: 1.5px solid #5eead4;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 740px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .turtle-canvas-wrap {
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .turtle-canvas-wrap svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Practice Tasks */
+    .sort-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-item-text {
+      font-weight: 600;
+      font-size: 15px;
+      flex: 1 1 250px;
+    }
+
+    .sort-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .choice-pill {
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-pill.picked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .calc-field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .calc-field select, .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Quiz */
+    .quiz-question {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--surface-alt);
+    }
+
+    .quiz-question h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .option-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .q-explain {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .q-explain.correct {
+      display: block;
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .q-explain.wrong {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Result Certificate */
+    .result-card {
+      display: none;
+      border: 3px solid var(--primary);
+      border-radius: 16px;
+      padding: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .grade-5 { background: #dcfce7; color: #15803d; border: 2px solid #22c55e; }
+    .grade-4 { background: #dbeafe; color: #1d4ed8; border: 2px solid #3b82f6; }
+    .grade-3 { background: #fef3c7; color: #b45309; border: 2px solid #f59e0b; }
+    .grade-2 { background: #fee2e2; color: #b91c1c; border: 2px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="lesson-header">
+      <div class="meta-badges">
+        <span class="badge">Предмет: Информатика</span>
+        <span class="badge">6 класс</span>
+        <span class="badge">Дата создания: 08.12.2026</span>
+        <span class="badge">Время: 45 минут</span>
+      </div>
+      <h1>Практическая работа № 4. Построение простых геометрических фигур с помощью исполнителя Черепаха</h1>
+      <p class="lesson-subtitle">Интерактивный практикум: изучите систему команд Черепахи (КуМир и Python), освойте формулу поворота для многоугольников, испытайте живой симулятор Черепахи и получите оценку.</p>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-wrapper">
+      <div class="progress-top">
+        <span id="stageLabel">Этап 1 из 4: Исполнитель Черепаха и система команд (СКИ)</span>
+        <span id="progressPercent">25%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Stage Navigation -->
+    <nav class="nav-tabs" aria-label="Этапы урока">
+      <button class="tab-btn active" data-stage="1" onclick="goToStage(1)">
+        <span>1. Теория и СКИ</span>
+        <small>Команды и углы (10 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="2" onclick="goToStage(2)">
+        <span>2. Практическая № 4</span>
+        <small>Живой симулятор (12 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="3" onclick="goToStage(3)">
+        <span>3. Практикум</span>
+        <small>3 тренажёра (13 мин)</small>
+      </button>
+      <button class="tab-btn" data-stage="4" onclick="goToStage(4)">
+        <span>4. Самоконтроль</span>
+        <small>Итоговый тест (10 мин)</small>
+      </button>
+    </nav>
+
+    <!-- STAGE 1 -->
+    <section class="stage-panel active" id="stage-1">
+      <div class="card">
+        <h2>1. Знакомство с исполнителем Черепаха</h2>
+        <p><strong>Исполнитель Черепаха</strong> — это учебный графический исполнитель, который перемещается по координатной плоскости и может оставлять за собой след (линию), если его <strong>хвост (перо) опущен</strong>.</p>
+        <p>В начальный момент в среде <strong>КуМир</strong> Черепаха находится в начале координат <code>(0; 0)</code>, её голова направлена строго <strong>вверх (на север)</strong>, а <strong>хвост поднят</strong> (поэтому перед рисованием обязательно нужно дать команду <code>опустить хвост</code>).</p>
+
+        <!-- SVG Mind Map -->
+        <div class="svg-stage">
+          <svg viewBox="0 0 760 225" width="760" height="225" role="img" aria-label="Ментальная карта исполнителя Черепаха">
+            <rect x="200" y="10" width="360" height="48" rx="12" fill="#0f766e"/>
+            <text x="380" y="32" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">ИСПОЛНИТЕЛЬ «ЧЕРЕПАХА»</text>
+            <text x="380" y="49" text-anchor="middle" fill="#ccfbf1" font-size="12">построение геометрических фигур (КуМир / Python)</text>
+
+            <line x1="270" y1="58" x2="105" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="345" y1="58" x2="290" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="415" y1="58" x2="475" y2="96" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="490" y1="58" x2="655" y2="96" stroke="#64748b" stroke-width="2.2"/>
+
+            <rect x="20" y="96" width="170" height="44" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="105" y="123" text-anchor="middle" fill="#115e59" font-size="14" font-weight="bold">Управление хвостом</text>
+
+            <rect x="205" y="96" width="170" height="44" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="290" y="123" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold">Движение и поворот</text>
+
+            <rect x="390" y="96" width="170" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="475" y="123" text-anchor="middle" fill="#92400e" font-size="14" font-weight="bold">Цикл повторения</text>
+
+            <rect x="575" y="96" width="165" height="44" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="657" y="123" text-anchor="middle" fill="#14532d" font-size="14" font-weight="bold">Правило 360&deg;</text>
+
+            <text x="105" y="164" text-anchor="middle" fill="#334155" font-size="12">• опустить хвост</text>
+            <text x="105" y="182" text-anchor="middle" fill="#334155" font-size="12">(оставляет след)</text>
+            <text x="105" y="200" text-anchor="middle" fill="#334155" font-size="12">• поднять хвост</text>
+
+            <text x="290" y="164" text-anchor="middle" fill="#334155" font-size="12">• вперёд(n) / назад(n)</text>
+            <text x="290" y="182" text-anchor="middle" fill="#334155" font-size="12">• направо(&alpha;)</text>
+            <text x="290" y="200" text-anchor="middle" fill="#334155" font-size="12">• налево(&alpha;)</text>
+
+            <text x="475" y="164" text-anchor="middle" fill="#334155" font-size="12">• нц k раз ... кц</text>
+            <text x="475" y="182" text-anchor="middle" fill="#334155" font-size="12">• Сокращает код</text>
+            <text x="475" y="200" text-anchor="middle" fill="#334155" font-size="12">в несколько раз</text>
+
+            <text x="657" y="164" text-anchor="middle" fill="#334155" font-size="12">• Для n-угольника:</text>
+            <text x="657" y="182" text-anchor="middle" fill="#334155" font-size="12">угол &alpha; = 360&deg; / n</text>
+            <text x="657" y="200" text-anchor="middle" fill="#334155" font-size="12">(внешний угол!)</text>
+          </svg>
+        </div>
+
+        <div class="callout-info">
+          <strong>Интерактивная ментальная карта:</strong> нажимайте на узлы ниже, чтобы разобрать систему команд Черепахи и главную ловушку с углом треугольника.
+        </div>
+
+        <div class="mindmap-grid" id="mindmapNodes">
+          <button class="mm-node selected" onclick="selectMindNode(0, this)">
+            <span>1. Система команд (СКИ) Черепахи</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(1, this)">
+            <span>2. Хвост опущен / поднят</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(2, this)">
+            <span>3. Цикл «нц k раз ... кц»</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(3, this)">
+            <span>4. Секрет угла поворота (360&deg; / n)</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(4, this)">
+            <span>5. Построение прямоугольника</span>
+            <span>&#9662;</span>
+          </button>
+          <button class="mm-node" onclick="selectMindNode(5, this)">
+            <span>6. Разрывные фигуры (пунктир)</span>
+            <span>&#9662;</span>
+          </button>
+        </div>
+
+        <div class="mm-detail-box" id="mmDetailBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Сравнение команд Черепахи в КуМир и Python (модуль turtle)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Действие исполнителя</th>
+                <th>Среда КуМир (русский АЯ)</th>
+                <th>Язык Python (библиотека turtle)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Подключение исполнителя</strong></td>
+                <td><code>использовать Черепаха</code></td>
+                <td><code>from turtle import *</code></td>
+              </tr>
+              <tr>
+                <td><strong>Опустить / поднять перо (хвост)</strong></td>
+                <td><code>опустить хвост</code> / <code>поднять хвост</code></td>
+                <td><code>pendown()</code> / <code>penup()</code></td>
+              </tr>
+              <tr>
+                <td><strong>Пройти вперёд / назад на n шагов</strong></td>
+                <td><code>вперёд(n)</code> / <code>назад(n)</code></td>
+                <td><code>forward(n)</code> / <code>backward(n)</code></td>
+              </tr>
+              <tr>
+                <td><strong>Повернуть на угол &alpha; градусов</strong></td>
+                <td><code>направо(&alpha;)</code> / <code>налево(&alpha;)</code></td>
+                <td><code>right(&alpha;)</code> / <code>left(&alpha;)</code></td>
+              </tr>
+              <tr>
+                <td><strong>Повторить команды k раз (цикл)</strong></td>
+                <td><code>нц k раз ... кц</code></td>
+                <td><code>for i in range(k): ...</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span></span>
+        <button class="btn btn-primary" onclick="goToStage(2)">Перейти к этапу 2: Практическая работа № 4 и симулятор &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section class="stage-panel" id="stage-2">
+      <div class="card">
+        <h2>1. Задания Практической работы № 4 (алгоритмы построения)</h2>
+        <p><strong>Цель работы:</strong> научиться составлять линейные и циклические алгоритмы для построения простых геометрических фигур (квадрат, прямоугольник, равносторонний треугольник, правильный шестиугольник, пунктирная линия) с помощью исполнителя Черепаха.</p>
+
+        <div class="step-controls" id="pwButtons">
+          <button class="step-chip active" onclick="setPwPreset('square', this)">Фигура 1: Квадрат</button>
+          <button class="step-chip" onclick="setPwPreset('rect', this)">Фигура 2: Прямоугольник</button>
+          <button class="step-chip" onclick="setPwPreset('tri', this)">Фигура 3: Треугольник</button>
+          <button class="step-chip" onclick="setPwPreset('hex', this)">Фигура 4: Шестиугольник</button>
+          <button class="step-chip" onclick="setPwPreset('dash', this)">Фигура 5: Пунктир (хвост)</button>
+        </div>
+
+        <div class="sim-box">
+          <div class="sim-grid">
+            <div class="turtle-canvas-wrap">
+              <div id="simSvgBox"></div>
+              <p id="simCaption" style="font-size: 13px; font-weight: 700; color: #115e59; margin-top: 6px;"></p>
+            </div>
+            <div>
+              <h3 style="margin-top: 0;">Алгоритм в среде КуМир:</h3>
+              <pre class="code-block" id="simKumirCode"></pre>
+              <div class="callout-info" id="simHintBox" style="margin-bottom: 0;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Лаборатория «Конструктор правильных многоугольников»</h2>
+        <p>Поэкспериментируйте с числом сторон <strong>n</strong>: измените количество вершин многоугольника и длину стороны — симулятор автоматически вычислит внешний угол поворота <code>&alpha; = 360&deg; / n</code> и нарисует фигуру Черепахой:</p>
+
+        <div class="sim-box">
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="polySides">Количество сторон (n): <strong id="polySidesVal">5</strong></label>
+              <input type="range" id="polySides" min="3" max="10" value="5" oninput="drawCustomPolygon()" style="width: 100%; height: 34px; accent-color: #0f766e;">
+            </div>
+            <div class="calc-field">
+              <label for="polyLen">Длина одной стороны (шагов): <strong id="polyLenVal">60</strong></label>
+              <input type="range" id="polyLen" min="35" max="85" step="5" value="60" oninput="drawCustomPolygon()" style="width: 100%; height: 34px; accent-color: #0f766e;">
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="turtle-canvas-wrap" id="polySvgBox"></div>
+            <div>
+              <h3 style="margin-top: 0;">Сгенерированный код и расчёт:</h3>
+              <pre class="code-block" id="polyCodeBox"></pre>
+              <div class="callout" id="polyMathBox" style="margin-bottom: 0;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(1)">&larr; Назад к теории</button>
+        <button class="btn btn-primary" onclick="goToStage(3)">Перейти к этапу 3: Практикум (3 тренажёра) &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section class="stage-panel" id="stage-3">
+      <!-- Practice 1: Matching Commands -->
+      <div class="card">
+        <h2>Тренажёр 1. Назначение команд исполнителя Черепаха</h2>
+        <p>Сопоставьте каждое из 6 действий Черепахи с нужной командой из её системы команд (СКИ):</p>
+        <div id="sortContainer"></div>
+        <button class="btn btn-primary" onclick="checkSortTask()">Проверить команды СКИ</button>
+        <div class="feedback-box" id="sortFeedback"></div>
+      </div>
+
+      <!-- Practice 2: Live Parameter Builder -->
+      <div class="card">
+        <h2>Тренажёр 2. Подбери параметры цикла для 3 фигур Практической № 4</h2>
+        <p>В шаблоне программы <code>нц K раз вперёд(60); направо(&alpha;) кц</code> подберите число повторений <strong>K</strong> и угол поворота <strong>&alpha;</strong> для трёх геометрических фигур (справа сразу отображается результат работы Черепахи):</p>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="tr2SqAngle">1. Квадрат (<code>нц 4 раз</code>) — угол поворота:</label>
+            <select id="tr2SqAngle" onchange="previewTr2Triangle()">
+              <option value="">-- Выберите угол --</option>
+              <option value="45">45&deg;</option>
+              <option value="60">60&deg;</option>
+              <option value="90">90&deg;</option>
+              <option value="120">120&deg;</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="tr2TriAngle">2. Равносторонний треугольник (<code>нц 3 раз</code>) — угол поворота:</label>
+            <select id="tr2TriAngle" onchange="previewTr2Triangle()">
+              <option value="">-- Выберите угол --</option>
+              <option value="60">60&deg;</option>
+              <option value="90">90&deg;</option>
+              <option value="120">120&deg;</option>
+              <option value="180">180&deg;</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="tr2HexAngle">3. Правильный шестиугольник (<code>нц 6 раз</code>) — угол поворота:</label>
+            <select id="tr2HexAngle" onchange="previewTr2Triangle()">
+              <option value="">-- Выберите угол --</option>
+              <option value="45">45&deg;</option>
+              <option value="60">60&deg;</option>
+              <option value="72">72&deg;</option>
+              <option value="120">120&deg;</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="svg-stage" id="tr2PreviewBox">
+          <p style="font-size: 14px; color: #475569;">Выберите угол для равностороннего треугольника (пункт 2), чтобы проверить траекторию Черепахи на экране!</p>
+        </div>
+
+        <button class="btn btn-primary" onclick="checkTr2Task()">Проверить параметры фигур</button>
+        <div class="feedback-box" id="tr2Feedback"></div>
+      </div>
+
+      <!-- Practice 3: Tracing Turtle Algorithm -->
+      <div class="card">
+        <h2>Тренажёр 3. Читаем и анализируем алгоритм Черепахи</h2>
+        <p>Исполнитель Черепаха выполнил следующий алгоритм в среде КуМир:</p>
+
+        <pre class="code-block"><span class="kw">использовать</span> Черепаха
+<span class="kw">алг</span> Фигура
+<span class="kw">нач</span>
+  опустить хвост
+  <span class="kw">нц</span> <span class="num">2</span> <span class="kw">раз</span>
+    вперёд(<span class="num">80</span>)
+    направо(<span class="num">90</span>)
+    вперёд(<span class="num">40</span>)
+    направо(<span class="num">90</span>)
+  <span class="kw">кц</span>
+<span class="kw">кон</span></pre>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="tr3Shape">1. Какая геометрическая фигура появится на экране?</label>
+            <select id="tr3Shape">
+              <option value="">-- Выберите фигуру --</option>
+              <option value="square">Квадрат</option>
+              <option value="rect">Прямоугольник</option>
+              <option value="angle">Ломаная из двух отрезков</option>
+              <option value="tri">Треугольник</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label for="tr3Perim">2. Чему равен периметр (суммарная длина всех линий) этой фигуры?</label>
+            <input type="text" id="tr3Perim" class="text-input" placeholder="Введите число">
+          </div>
+          <div class="calc-field">
+            <label for="tr3Angle">3. На какой суммарный угол (в градусах) повернётся Черепаха за весь цикл?</label>
+            <input type="text" id="tr3Angle" class="text-input" placeholder="Введите число">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="checkTr3Task()">Проверить разбор алгоритма</button>
+        <div class="feedback-box" id="tr3Feedback"></div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(2)">&larr; Назад к симулятору</button>
+        <button class="btn btn-primary" onclick="goToStage(4)">Перейти к этапу 4: Итоговый тест &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section class="stage-panel" id="stage-4">
+      <div class="card">
+        <h2>Итоговый самоконтроль по Практической работе № 4</h2>
+        <p>Ответьте на 7 вопросов, чтобы проверить знания об исполнителе Черепаха и получить итоговую отметку.</p>
+
+        <div class="calc-grid" style="margin-bottom: 16px;">
+          <div class="calc-field">
+            <label for="studentName">Фамилия и имя ученика (по желанию):</label>
+            <input type="text" id="studentName" class="text-input" placeholder="Например: Зайцев Максим">
+          </div>
+          <div class="calc-field">
+            <label for="studentClass">Класс:</label>
+            <input type="text" id="studentClass" class="text-input" value="6 класс">
+          </div>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn btn-success" onclick="gradeQuiz()">Завершить тест и получить оценку</button>
+          <button class="btn btn-secondary" onclick="resetQuiz()">Очистить ответы</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="result-card" id="resultCard">
+          <h2>Результат прохождения урока</h2>
+          <p><strong>Предмет:</strong> Информатика &bull; <span id="resClass">6 класс</span></p>
+          <p><strong>Тема урока:</strong> Практическая работа № 4. Построение простых геометрических фигур с помощью исполнителя Черепаха</p>
+          <p><strong>Дата создания урока:</strong> 08.12.2026</p>
+          <p id="resStudentRow" style="display: none;"><strong>Ученик:</strong> <span id="resStudentName"></span></p>
+          <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 12px 0;">
+          <p><strong>Выполнение практикума:</strong> <span id="resPracticeStatus">0 из 3 тренажёров</span></p>
+          <p><strong>Результат итогового теста:</strong> <span id="resScoreText">0 из 7 (0%)</span></p>
+          <div id="resGradeBadge" class="grade-badge grade-5">Оценка: 5 (Отлично)</div>
+          <p style="font-size: 14px; color: #475569; margin-top: 8px;">Совет: сделайте скриншот этого окна и отправьте преподавателю для выставления оценки в журнал.</p>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-primary" onclick="resetQuiz()">Пройти тест заново</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-secondary" onclick="goToStage(3)">&larr; Назад к практикуму</button>
+        <span></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Stage Navigation
+    const stageTitles = {
+      1: "Этап 1 из 4: Исполнитель Черепаха и система команд (СКИ)",
+      2: "Этап 2 из 4: Практическая работа № 4 и живой симулятор",
+      3: "Этап 3 из 4: Интерактивный практикум (3 тренажёра)",
+      4: "Этап 4 из 4: Итоговый самоконтроль и оценка"
+    };
+
+    function goToStage(num) {
+      document.querySelectorAll('.stage-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      document.getElementById('stage-' + num).classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        var s = Number(btn.getAttribute('data-stage'));
+        btn.classList.toggle('active', s === num);
+        if (s < num) btn.classList.add('done');
+      });
+
+      document.getElementById('stageLabel').textContent = stageTitles[num];
+      document.getElementById('progressPercent').textContent = (num * 25) + '%';
+      document.getElementById('progressFill').style.width = (num * 25) + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Stage 1: Mind Map Data
+    const mindNodesData = [
+      {
+        title: "1. Система команд исполнителя (СКИ) Черепаха",
+        body: "<p><strong>СКИ</strong> — это строгий набор команд, которые исполнитель понимает и умеет безошибочно выполнять:</p><ul><li><code>опустить хвост</code> / <code>поднять хвост</code> — включить или выключить рисование следа;</li><li><code>вперёд(n)</code> / <code>назад(n)</code> — сдвинуться вдоль направления головы на <em>n</em> шагов;</li><li><code>направо(&alpha;)</code> / <code>налево(&alpha;)</code> — развернуться на месте по часовой или против часовой стрелки на угол <em>&alpha;</em> градусов.</li></ul>"
+      },
+      {
+        title: "2. Управление хвостом (пером)",
+        body: "<p>В среде КуМир в начале работы программы <strong>хвост поднят</strong>! Если забыть написать <code>опустить хвост</code>, Черепаха пройдёт весь маршрут, но экран останется пустым.</p><p>Команда <code>поднять хвост</code> нужна, чтобы переместиться в новую точку экрана без ненужной линии (например, чтобы нарисовать окно внутри домика или пунктир).</p>"
+      },
+      {
+        title: "3. Цикл повторения «нц k раз ... кц»",
+        body: "<p>Чтобы не писать 4 или 6 раз подряд одни и те же команды <code>вперёд</code> и <code>направо</code>, используют <strong>цикл с заданным числом повторений</strong>:</p><ul><li><code>нц</code> — «начало цикла» (указывается, сколько раз повторить: <code>нц 4 раз</code>);</li><li><code>кц</code> — «конец цикла».</li></ul>"
+      },
+      {
+        title: "4. Секрет угла поворота правильного многоугольника (360° / n)",
+        body: "<p>Чтобы Черепаха нарисовала замкнутый правильный <em>n</em>-угольник и вернулась в исходное направление, она должна совершить полный оборот <strong>360&deg;</strong>.</p><ul><li>Угол одного поворота равен <strong>внешнему углу</strong>: <code>&alpha; = 360&deg; / n</code>.</li><li><strong>Внимание на треугольник!</strong> Внутри треугольника угол 60&deg;, но Черепаха поворачивает на внешний угол: <code>180&deg; &minus; 60&deg; = 360&deg; / 3 = 120&deg;</code>!</li></ul>"
+      },
+      {
+        title: "5. Построение прямоугольника (цикл из 2 повторений)",
+        body: "<p>У прямоугольника противоположные стороны равны (длина <code>a</code> и ширина <code>b</code>), а все углы прямые (<code>90&deg;</code>). Поэтому достаточно повторить <strong>2 раза</strong> рисование пары соседних сторон:</p><p><code>нц 2 раз вперёд(a); направо(90); вперёд(b); направо(90) кц</code>.</p>"
+      },
+      {
+        title: "6. Пунктирная линия и составные рисунки",
+        body: "<p>Чередуя команды <code>опустить хвост</code> и <code>поднять хвост</code> внутри цикла, легко рисовать пунктирные линии, орнаменты и несколько отдельных фигур на одном поле без соединяющих их «лишних» отрезков.</p>"
+      }
+    ];
+
+    function selectMindNode(index, btnEl) {
+      document.querySelectorAll('#mindmapNodes .mm-node').forEach(function(b) {
+        b.classList.remove('selected');
+      });
+      if (btnEl) btnEl.classList.add('selected');
+      var item = mindNodesData[index];
+      document.getElementById('mmDetailBox').innerHTML = "<h4>" + item.title + "</h4>" + item.body;
+    }
+
+    // Utility: SVG Turtle Path Renderer
+    function renderTurtleSvg(commands, width, height, startX, startY, startDeg) {
+      var x = startX;
+      var y = startY;
+      var deg = startDeg; // -90 = facing UP (North), 0 = facing RIGHT (East)
+      var penDown = false;
+      var lines = [];
+      var moves = [];
+
+      commands.forEach(function(cmd) {
+        if (cmd.op === 'down') {
+          penDown = true;
+        } else if (cmd.op === 'up') {
+          penDown = false;
+        } else if (cmd.op === 'rt') {
+          deg += cmd.val;
+        } else if (cmd.op === 'lt') {
+          deg -= cmd.val;
+        } else if (cmd.op === 'fd') {
+          var rad = deg * Math.PI / 180;
+          var nx = x + cmd.val * Math.cos(rad);
+          var ny = y + cmd.val * Math.sin(rad);
+          if (penDown) {
+            lines.push('<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>');
+          } else {
+            moves.push('<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>');
+          }
+          x = nx;
+          y = ny;
+        }
+      });
+
+      // Grid lines
+      var grid = '';
+      for (var gx = 20; gx < width; gx += 20) {
+        grid += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + height + '" stroke="#f1f5f9" stroke-width="1"/>';
+      }
+      for (var gy = 20; gy < height; gy += 20) {
+        grid += '<line x1="0" y1="' + gy + '" x2="' + width + '" y2="' + gy + '" stroke="#f1f5f9" stroke-width="1"/>';
+      }
+
+      // Turtle triangle marker at final (x, y, deg)
+      var turtleMarker = '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + (deg + 90) + ')">' +
+        '<polygon points="0,-11 8,8 0,4 -8,8" fill="#15803d" stroke="#0f172a" stroke-width="1.5"/>' +
+      '</g>';
+
+      var startDot = '<circle cx="' + startX + '" cy="' + startY + '" r="4" fill="#d97706"/>';
+
+      return '<svg viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '">' +
+        grid + moves.join('') + lines.join('') + startDot + turtleMarker +
+      '</svg>';
+    }
+
+    // Stage 2: Practical Work #4 Presets
+    const pwPresets = {
+      square: {
+        caption: "Квадрат со стороной 100 шагов (4 поворота по 90°)",
+        code: '<span class="kw">использовать</span> Черепаха\n<span class="kw">алг</span> Квадрат\n<span class="kw">нач</span>\n  опустить хвост\n  <span class="kw">нц</span> <span class="num">4</span> <span class="kw">раз</span>\n    вперёд(<span class="num">100</span>)\n    направо(<span class="num">90</span>)\n  <span class="kw">кц</span>\n<span class="kw">кон</span>',
+        hint: "<strong>Как работает алгоритм:</strong> Черепаха стартует из оранжевой точки (смотрит вверх), опускает хвост и 4 раза повторяет пару команд «вперёд 100» + «направо 90°». Итоговый поворот: <code>4 &times; 90&deg; = 360&deg;</code>.",
+        draw: function() {
+          var c = [{ op: 'down' }];
+          for (var i = 0; i < 4; i++) { c.push({ op: 'fd', val: 100 }, { op: 'rt', val: 90 }); }
+          return renderTurtleSvg(c, 280, 200, 90, 150, -90);
+        }
+      },
+      rect: {
+        caption: "Прямоугольник 140 × 80 шагов (цикл из 2 повторений)",
+        code: '<span class="kw">использовать</span> Черепаха\n<span class="kw">алг</span> Прямоугольник\n<span class="kw">нач</span>\n  опустить хвост\n  <span class="kw">нц</span> <span class="num">2</span> <span class="kw">раз</span>\n    вперёд(<span class="num">80</span>)\n    направо(<span class="num">90</span>)\n    вперёд(<span class="num">140</span>)\n    направо(<span class="num">90</span>)\n  <span class="kw">кц</span>\n<span class="kw">кон</span>',
+        hint: "<strong>Обратите внимание:</strong> внутри цикла записаны две смежные стороны (высота 80 и длина 140), поэтому цикл повторяется ровно <strong>2 раза</strong>.",
+        draw: function() {
+          var c = [{ op: 'down' }];
+          for (var i = 0; i < 2; i++) {
+            c.push({ op: 'fd', val: 80 }, { op: 'rt', val: 90 }, { op: 'fd', val: 140 }, { op: 'rt', val: 90 });
+          }
+          return renderTurtleSvg(c, 280, 200, 70, 140, -90);
+        }
+      },
+      tri: {
+        caption: "Равносторонний треугольник (3 поворота по 120°!)",
+        code: '<span class="kw">использовать</span> Черепаха\n<span class="kw">алг</span> Треугольник\n<span class="kw">нач</span>\n  опустить хвост\n  <span class="kw">нц</span> <span class="num">3</span> <span class="kw">раз</span>\n    вперёд(<span class="num">110</span>)\n    направо(<span class="num">120</span>) <span class="cm">| внешний угол!</span>\n  <span class="kw">кц</span>\n<span class="kw">кон</span>',
+        hint: "<strong>Главная ловушка ПР № 4:</strong> внутренний угол треугольника равен 60&deg;, но Черепаха поворачивает на <strong>внешний угол 120&deg;</strong> (<code>360&deg; / 3 = 120&deg;</code>).",
+        draw: function() {
+          var c = [{ op: 'down' }];
+          for (var i = 0; i < 3; i++) { c.push({ op: 'fd', val: 110 }, { op: 'rt', val: 120 }); }
+          return renderTurtleSvg(c, 280, 200, 110, 155, -90);
+        }
+      },
+      hex: {
+        caption: "Правильный шестиугольник (6 поворотов по 60°)",
+        code: '<span class="kw">использовать</span> Черепаха\n<span class="kw">алг</span> Шестиугольник\n<span class="kw">нач</span>\n  опустить хвост\n  <span class="kw">нц</span> <span class="num">6</span> <span class="kw">раз</span>\n    вперёд(<span class="num">60</span>)\n    направо(<span class="num">60</span>) <span class="cm">| 360 / 6 = 60</span>\n  <span class="kw">кц</span>\n<span class="kw">кон</span>',
+        hint: "<strong>Проверяем формулу:</strong> сторон <code>n = 6</code>, значит внешний угол поворота <code>360&deg; / 6 = 60&deg;</code>. Черепаха идеально замыкает фигуру.",
+        draw: function() {
+          var c = [{ op: 'down' }];
+          for (var i = 0; i < 6; i++) { c.push({ op: 'fd', val: 60 }, { op: 'rt', val: 60 }); }
+          return renderTurtleSvg(c, 280, 200, 88, 130, -90);
+        }
+      },
+      dash: {
+        caption: "Пунктирная линия (чередование «опустить» и «поднять хвост»)",
+        code: '<span class="kw">использовать</span> Черепаха\n<span class="kw">алг</span> Пунктир\n<span class="kw">нач</span>\n  направо(<span class="num">90</span>)\n  <span class="kw">нц</span> <span class="num">5</span> <span class="kw">раз</span>\n    опустить хвост\n    вперёд(<span class="num">25</span>)\n    поднять хвост\n    вперёд(<span class="num">15</span>)\n  <span class="kw">кц</span>\n<span class="kw">кон</span>',
+        hint: "<strong>Тонкость:</strong> пунктирные серые участки показывают путь Черепахи с <strong>поднятым хвостом</strong> (на реальном холсте в этих местах линии нет).",
+        draw: function() {
+          var c = [{ op: 'rt', val: 90 }];
+          for (var i = 0; i < 5; i++) {
+            c.push({ op: 'down' }, { op: 'fd', val: 25 }, { op: 'up' }, { op: 'fd', val: 15 });
+          }
+          return renderTurtleSvg(c, 280, 200, 40, 100, -90);
+        }
+      }
+    };
+
+    function setPwPreset(key, btnEl) {
+      document.querySelectorAll('#pwButtons .step-chip').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      if (btnEl) btnEl.classList.add('active');
+      var p = pwPresets[key];
+      document.getElementById('simSvgBox').innerHTML = p.draw();
+      document.getElementById('simCaption').textContent = p.caption;
+      document.getElementById('simKumirCode').innerHTML = p.code;
+      document.getElementById('simHintBox').innerHTML = p.hint;
+    }
+
+    // Stage 2: Custom Regular Polygon Builder
+    function drawCustomPolygon() {
+      var n = Number(document.getElementById('polySides').value);
+      var len = Number(document.getElementById('polyLen').value);
+      document.getElementById('polySidesVal').textContent = n;
+      document.getElementById('polyLenVal').textContent = len;
+
+      var angle = 360 / n;
+      var angleDisp = Number.isInteger(angle) ? String(angle) : angle.toFixed(1);
+
+      // Compute scale so polygon fits nicely in 280x210 box
+      var radius = len / (2 * Math.sin(Math.PI / n));
+      var maxR = 74;
+      var drawLen = radius > maxR ? (len * maxR / radius) : len;
+
+      // Center starting position carefully
+      var drawR = drawLen / (2 * Math.sin(Math.PI / n));
+      var sx = 140 - drawR * Math.cos(Math.PI / n);
+      var sy = 105 + drawLen / 2;
+
+      var cmds = [{ op: 'down' }];
+      for (var i = 0; i < n; i++) {
+        cmds.push({ op: 'fd', val: drawLen }, { op: 'rt', val: angle });
+      }
+
+      document.getElementById('polySvgBox').innerHTML = renderTurtleSvg(cmds, 280, 210, sx, sy, -90);
+      document.getElementById('polyCodeBox').innerHTML =
+        '<span class="kw">использовать</span> Черепаха\n' +
+        '<span class="kw">алг</span> Многоугольник_' + n + '\n' +
+        '<span class="kw">нач</span>\n' +
+        '  опустить хвост\n' +
+        '  <span class="kw">нц</span> <span class="num">' + n + '</span> <span class="kw">раз</span>\n' +
+        '    вперёд(<span class="num">' + len + '</span>)\n' +
+        '    направо(<span class="num">' + angleDisp + '</span>)\n' +
+        '  <span class="kw">кц</span>\n' +
+        '<span class="kw">кон</span>';
+
+      var perim = n * len;
+      document.getElementById('polyMathBox').innerHTML =
+        '<strong>Расчёт для ' + n + '-угольника:</strong><br>' +
+        '• Внешний угол поворота: <code>360&deg; / ' + n + ' = ' + angleDisp + '&deg;</code><br>' +
+        '• Периметр фигуры: <code>' + n + ' &times; ' + len + ' = ' + perim + ' шагов</code>.';
+    }
+
+    // Stage 3 — Practice 1: Matching Commands
+    const sortItemsData = [
+      { id: 0, text: "Переместиться в другое место экрана, НЕ оставляя линии за собой", type: "up" },
+      { id: 1, text: "Включить режим рисования линии перед началом построения фигуры", type: "down" },
+      { id: 2, text: "Развернуться на месте на 90° по часовой стрелке", type: "rt" },
+      { id: 3, text: "Пройти ровно 70 шагов в том направлении, куда смотрит голова", type: "fd" },
+      { id: 4, text: "Повторить группу команд рисования стороны и поворота 6 раз подряд", type: "loop" },
+      { id: 5, text: "Развернуться на месте против часовой стрелки на заданный угол", type: "lt" }
+    ];
+    const userSortAnswers = {};
+    let practiceSolved = [false, false, false];
+
+    function renderSortTask() {
+      var container = document.getElementById('sortContainer');
+      container.innerHTML = sortItemsData.map(function(item) {
+        return '<div class="sort-item">' +
+          '<div class="sort-item-text">' + item.text + '</div>' +
+          '<div class="sort-btns">' +
+            '<button class="choice-pill" id="sort-' + item.id + '-down" onclick="pickSort(' + item.id + ', \'down\')">опустить хвост</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-up" onclick="pickSort(' + item.id + ', \'up\')">поднять хвост</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-fd" onclick="pickSort(' + item.id + ', \'fd\')">вперёд(n)</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-rt" onclick="pickSort(' + item.id + ', \'rt\')">направо(&alpha;)</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-lt" onclick="pickSort(' + item.id + ', \'lt\')">налево(&alpha;)</button>' +
+            '<button class="choice-pill" id="sort-' + item.id + '-loop" onclick="pickSort(' + item.id + ', \'loop\')">нц k раз ... кц</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function pickSort(id, val) {
+      userSortAnswers[id] = val;
+      ['down', 'up', 'fd', 'rt', 'lt', 'loop'].forEach(function(k) {
+        document.getElementById('sort-' + id + '-' + k).classList.toggle('picked', val === k);
+      });
+    }
+
+    function checkSortTask() {
+      var fb = document.getElementById('sortFeedback');
+      if (Object.keys(userSortAnswers).length < sortItemsData.length) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Выберите команду для всех 6 действий перед проверкой.";
+        return;
+      }
+      var correct = 0;
+      sortItemsData.forEach(function(item) {
+        if (userSortAnswers[item.id] === item.type) correct++;
+      });
+      if (correct === sortItemsData.length) {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Отлично! Все 6 команд СКИ исполнителя Черепаха определены безошибочно (6 из 6).";
+        practiceSolved[0] = true;
+      } else {
+        fb.className = "feedback-box err";
+        fb.textContent = "Верно определено " + correct + " из 6. Помните: по часовой стрелке — направо, против часовой — налево, без следа — поднять хвост.";
+      }
+    }
+
+    // Stage 3 — Practice 2: Triangle live preview + Polygon parameter check
+    function previewTr2Triangle() {
+      var triAng = document.getElementById('tr2TriAngle').value;
+      var box = document.getElementById('tr2PreviewBox');
+      if (!triAng) return;
+      var a = Number(triAng);
+      var cmds = [{ op: 'down' }];
+      for (var i = 0; i < 3; i++) {
+        cmds.push({ op: 'fd', val: 75 }, { op: 'rt', val: a });
+      }
+      var note = (a === 120)
+        ? '<p style="font-size:13px; color:#15803d; font-weight:700; margin-top:6px;">Отлично! При угле 120&deg; (3 &times; 120&deg; = 360&deg;) получился замкнутый равносторонний треугольник!</p>'
+        : '<p style="font-size:13px; color:#b91c1c; font-weight:700; margin-top:6px;">При угле ' + a + '&deg; за 3 шага Черепаха повернула на ' + (3 * a) + '&deg; вместо 360&deg; — треугольник не замкнулся!</p>';
+      box.innerHTML = renderTurtleSvg(cmds, 300, 170, 120, 130, -90) + note;
+    }
+
+    function checkTr2Task() {
+      var sq = document.getElementById('tr2SqAngle').value;
+      var tr = document.getElementById('tr2TriAngle').value;
+      var hx = document.getElementById('tr2HexAngle').value;
+      var fb = document.getElementById('tr2Feedback');
+
+      if (!sq || !tr || !hx) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Выберите углы поворота для всех трёх фигур.";
+        return;
+      }
+
+      if (sq === "90" && tr === "120" && hx === "60") {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Безупречно! Квадрат: 360°/4 = 90°; равносторонний треугольник: 360°/3 = 120°; правильный шестиугольник: 360°/6 = 60°.";
+        practiceSolved[1] = true;
+      } else {
+        fb.className = "feedback-box err";
+        fb.textContent = "Есть ошибка в расчёте внешнего угла. Делите 360° на количество сторон: квадрат (4) → 90°, треугольник (3) → 120°, шестиугольник (6) → 60°.";
+      }
+    }
+
+    // Stage 3 — Practice 3: Tracing Turtle Algorithm
+    function checkTr3Task() {
+      var shape = document.getElementById('tr3Shape').value;
+      var perim = document.getElementById('tr3Perim').value.trim();
+      var ang = document.getElementById('tr3Angle').value.trim();
+      var fb = document.getElementById('tr3Feedback');
+
+      if (!shape || !perim || !ang) {
+        fb.className = "feedback-box err";
+        fb.textContent = "Заполните все три пункта анализа алгоритма.";
+        return;
+      }
+
+      if (shape === "rect" && perim === "240" && ang === "360") {
+        fb.className = "feedback-box ok";
+        fb.textContent = "Верно! Нарисован прямоугольник 80 × 40. Периметр: 2 × (80 + 40) = 240 шагов. Суммарный поворот: 2 × (90° + 90°) = 360° (Черепаха вернулась в исходную точку и направление).";
+        practiceSolved[2] = true;
+      } else {
+        var hints = [];
+        if (shape !== "rect") hints.push("1) Стороны 80 и 40 повторены по 2 раза под углом 90° — это прямоугольник");
+        if (perim !== "240") hints.push("2) Периметр: 2 × (80 + 40) = 240");
+        if (ang !== "360") hints.push("3) Внутри цикла два поворота по 90° (180°), за 2 повторения: 2 × 180° = 360°");
+        fb.className = "feedback-box err";
+        fb.textContent = "Есть неточности. Разбор: " + hints.join("; ") + ".";
+      }
+    }
+
+    // Stage 4: Quiz Data (7 questions, 6th grade)
+    const quizData = [
+      {
+        type: "single",
+        q: "1. В каком состоянии находится хвост (перо) исполнителя Черепаха в среде КуМир в самом начале выполнения программы?",
+        options: [
+          "Хвост опущен — Черепаха сразу начинает рисовать линию",
+          "Хвост поднят — для начала рисования обязательно нужна команда «опустить хвост»",
+          "У Черепахи нет команд управления хвостом",
+          "Хвост опускается автоматически после первого поворота"
+        ],
+        answer: 1,
+        explain: "В КуМир по умолчанию хвост Черепахи поднят, а голова направлена вверх (на север)."
+      },
+      {
+        type: "single",
+        q: "2. На какой угол должна поворачивать Черепаха в цикле «нц 3 раз ... кц», чтобы нарисовать замкнутый равносторонний треугольник?",
+        options: [
+          "60 градусов",
+          "90 градусов",
+          "120 градусов",
+          "180 градусов"
+        ],
+        answer: 2,
+        explain: "Черепаха поворачивает на внешний угол многоугольника: 360° / 3 = 120°."
+      },
+      {
+        type: "single",
+        q: "3. Какую геометрическую фигуру нарисует Черепаха после выполнения цикла: «опустить хвост; нц 5 раз вперёд(50); направо(72) кц»?",
+        options: [
+          "Правильный пятиугольник",
+          "Прямоугольник",
+          "Правильный шестиугольник",
+          "Незамкнутую ломаную линию"
+        ],
+        answer: 0,
+        explain: "5 равных сторон и 5 поворотов по 72° (5 × 72° = 360°) образуют правильный пятиугольник."
+      },
+      {
+        type: "multi",
+        q: "4. Выберите ДВЕ команды, которые относятся к системе команд исполнителя (СКИ) Черепаха в среде КуМир:",
+        options: [
+          "опустить хвост",
+          "закрасить клетку",
+          "направо(90)",
+          "шагнуть на север до стены"
+        ],
+        answers: [0, 2],
+        explain: "«опустить хвост» и «направо(90)» — команды Черепахи (а «закрасить клетку» и стены — это команды исполнителя Робот)."
+      },
+      {
+        type: "single",
+        q: "5. Зачем в алгоритмах для исполнителя Черепаха используют команду «поднять хвост»?",
+        options: [
+          "Чтобы ускорить работу компьютера",
+          "Чтобы переместить Черепаху в другую точку поля без рисования линии за собой",
+          "Чтобы стереть ранее нарисованную фигуру",
+          "Чтобы завершить работу цикла"
+        ],
+        answer: 1,
+        explain: "С поднятым хвостом Черепаха переходит на новое место, не оставляя следа (нужно для пунктира или отдельных фигур)."
+      },
+      {
+        type: "number",
+        q: "6. Какой угол поворота (в градусах) нужно указать Черепахе для построения правильного восьмиугольника (8 равных сторон)? (Введите только число)",
+        validAnswers: ["45"],
+        explain: "По правилу полного оборота: 360° / 8 = 45°."
+      },
+      {
+        type: "single",
+        q: "7. Что произойдёт, если в программе построения квадрата забыть написать команду «опустить хвост»?",
+        options: [
+          "КуМир выдаст ошибку и не запустит программу",
+          "Черепаха пройдёт по контуру квадрата, но на поле не останется ни одной линии",
+          "Черепаха нарисует треугольник вместо квадрата",
+          "Черепаха останется стоять на месте"
+        ],
+        answer: 1,
+        explain: "Команды движения выполнятся без ошибок, но при поднятом хвосте след не рисуется."
+      }
+    ];
+
+    function renderQuiz() {
+      var container = document.getElementById('quizContainer');
+      container.innerHTML = quizData.map(function(item, idx) {
+        var inputsHtml = "";
+        if (item.type === "single") {
+          inputsHtml = item.options.map(function(opt, oIdx) {
+            return '<label class="option-label">' +
+              '<input type="radio" name="q_' + idx + '" value="' + oIdx + '">' +
+              '<span>' + opt + '</span>' +
+            '</label>';
+          }).join('');
+        } else if (item.type === "multi") {
+          inputsHtml = item.options.map(function(opt, oIdx) {
+            return '<label class="option-label">' +
+              '<input type="checkbox" name="q_' + idx + '" value="' + oIdx + '">' +
+              '<span>' + opt + '</span>' +
+            '</label>';
+          }).join('');
+        } else if (item.type === "number") {
+          inputsHtml = '<input type="text" id="q_num_' + idx + '" class="text-input" placeholder="Введите число (например: 45)">';
+        }
+        return '<div class="quiz-question" id="q_block_' + idx + '">' +
+          '<h4>' + item.q + '</h4>' +
+          inputsHtml +
+          '<div class="q-explain" id="q_exp_' + idx + '"></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function gradeQuiz() {
+      var score = 0;
+
+      quizData.forEach(function(item, idx) {
+        var expEl = document.getElementById('q_exp_' + idx);
+        var isCorrect = false;
+
+        if (item.type === "single") {
+          var checked = document.querySelector('input[name="q_' + idx + '"]:checked');
+          if (checked && Number(checked.value) === item.answer) {
+            isCorrect = true;
+          }
+        } else if (item.type === "multi") {
+          var checkedNodes = Array.prototype.slice.call(document.querySelectorAll('input[name="q_' + idx + '"]:checked'));
+          var vals = checkedNodes.map(function(n) { return Number(n.value); }).sort(function(a, b) { return a - b; });
+          var expected = item.answers.slice().sort(function(a, b) { return a - b; });
+          if (vals.length === expected.length && vals.every(function(v, i) { return v === expected[i]; })) {
+            isCorrect = true;
+          }
+        } else if (item.type === "number") {
+          var raw = (document.getElementById('q_num_' + idx).value || "").trim().toLowerCase();
+          if (item.validAnswers.indexOf(raw) !== -1) {
+            isCorrect = true;
+          }
+        }
+
+        if (isCorrect) {
+          score++;
+          expEl.className = "q-explain correct";
+          expEl.innerHTML = "<strong>Верно!</strong> " + item.explain;
+        } else {
+          expEl.className = "q-explain wrong";
+          expEl.innerHTML = "<strong>Ошибка.</strong> " + item.explain;
+        }
+      });
+
+      var total = quizData.length;
+      var pct = Math.round((score / total) * 100);
+      var gradeText = "";
+      var gradeClass = "";
+
+      if (pct >= 85) {
+        gradeText = "Оценка: 5 (Отлично)";
+        gradeClass = "grade-5";
+      } else if (pct >= 70) {
+        gradeText = "Оценка: 4 (Хорошо)";
+        gradeClass = "grade-4";
+      } else if (pct >= 50) {
+        gradeText = "Оценка: 3 (Удовлетворительно)";
+        gradeClass = "grade-3";
+      } else {
+        gradeText = "Оценка: 2 (Нужно повторить материал)";
+        gradeClass = "grade-2";
+      }
+
+      var sName = document.getElementById('studentName').value.trim();
+      var sClass = document.getElementById('studentClass').value.trim() || "6 класс";
+      var practiceCount = practiceSolved.filter(Boolean).length;
+
+      document.getElementById('resClass').textContent = sClass;
+      if (sName) {
+        document.getElementById('resStudentName').textContent = sName;
+        document.getElementById('resStudentRow').style.display = "block";
+      } else {
+        document.getElementById('resStudentRow').style.display = "none";
+      }
+
+      document.getElementById('resPracticeStatus').textContent = practiceCount + " из 3 тренажёров выполнено";
+      document.getElementById('resScoreText').textContent = score + " из " + total + " баллов (" + pct + "%)";
+
+      var badge = document.getElementById('resGradeBadge');
+      badge.textContent = gradeText;
+      badge.className = "grade-badge " + gradeClass;
+
+      var resCard = document.getElementById('resultCard');
+      resCard.classList.add('visible');
+      resCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      document.getElementById('resultCard').classList.remove('visible');
+    }
+
+    // Initialize interactive blocks on load
+    selectMindNode(0, document.querySelector('#mindmapNodes .mm-node'));
+    setPwPreset('square', document.querySelector('#pwButtons .step-chip'));
+    drawCustomPolygon();
+    renderSortTask();
+    renderQuiz();
+  </script>
+</body>
+</html>
